@@ -53,6 +53,20 @@ else
   fi
 fi
 
+# check if cmake is installed, if not install it
+if [ "$(command -v cmake)" = "" ]; then
+    echo "cmake not found, installing cmake ..."
+    sudo apt-get install -y cmake # for Linux
+    brew install cmake # for macOS
+fi
+
+# check if nproc is installed, if not install it
+if [ "$(command -v nproc)" = "" ]; then
+    echo "nproc not found, installing nproc ..."
+    sudo apt-get install -y coreutils # for Linux
+    brew install coreutils # for macOS
+fi
+
 # Install venv module
 echo -n "Checking for venv module..."
 if python3.11 -m venv env > /dev/null 2>&1; then
@@ -86,6 +100,8 @@ echo "OK"
 
 # Install the required packages
 echo "Installing requirements..."
+export DS_BUILD_OPS=0
+export DS_BUILD_AIO=0
 python3.11 -m pip install pip --upgrade
 python3.11 -m pip install -r requirements.txt
 
@@ -95,7 +111,12 @@ if [ $? -ne 0 ]; then
 fi
 
 echo Downloading latest model
-wget -P model/  https://the-eye.eu/public/AI/models/nomic-ai/gpt4all/gpt4all-lora-quantized-ggml.bin
+wget -P models/  https://the-eye.eu/public/AI/models/nomic-ai/gpt4all/gpt4all-lora-quantized-ggml.bin
+if [ $? -ne 0 ]; then
+  echo "Failed to download model. Please check your `wget` dependency, internet connection and try again."
+  exit 1
+fi
+
 
 echo "Virtual environment created and packages installed successfully."
 echo "Every thing is setup. Just run run.sh"
